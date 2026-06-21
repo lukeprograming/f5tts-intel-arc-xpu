@@ -1,0 +1,6 @@
+venv_f5tts_xpu/
+f5_data/refs/
+__pycache__/
+*.pyc
+*.wav
+*.log

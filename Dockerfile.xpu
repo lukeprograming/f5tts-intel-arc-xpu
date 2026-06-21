@@ -1,0 +1,24 @@
+# F5-TTS com aceleração Intel Arc (XPU)
+# torch 2.9.1+xpu — XPU nativo no PyTorch, sem IPEX separado
+# Libs Level Zero/OpenCL vêm do host via bind-mount no compose
+FROM python:3.11-slim
+
+RUN apt-get update -qq \
+    && apt-get install -y -qq ffmpeg libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# 1. Instala f5-tts com todas as suas deps + flask/soundfile para o servidor
+RUN pip install --no-cache-dir f5-tts flask soundfile
+
+# 2. Sobrescreve torch/torchaudio com versão XPU — force-reinstall garante que substitui o CPU
+RUN pip install --no-cache-dir \
+    torch==2.9.1+xpu \
+    torchaudio==2.9.1+xpu \
+    --index-url https://download.pytorch.org/whl/xpu \
+    --force-reinstall
+
+ENV TORCHAUDIO_USE_BACKEND=soundfile
+ENV F5_DEVICE=xpu
+
+WORKDIR /app
+CMD ["python", "server.py"]

@@ -1,0 +1,18 @@
+FROM python:3.11-slim
+
+RUN apt-get update -qq \
+    && apt-get install -y -qq ffmpeg libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# torch 2.4.0 CPU-only: versão anterior ao TorchCodec virar obrigatório no torchaudio
+# A partir de torchaudio 2.5+, torchaudio.load() exige TorchCodec (CUDA only) — incompatível com Arc
+RUN pip install --no-cache-dir \
+    torch==2.4.0 \
+    torchaudio==2.4.0 \
+    --index-url https://download.pytorch.org/whl/cpu
+
+RUN pip install --no-cache-dir flask f5-tts soundfile
+
+WORKDIR /app
+
+CMD ["python", "server.py"]
